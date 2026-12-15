@@ -7,3 +7,7 @@ obj/
 Key_*.txt
 *.pfx
 *.exe
+
+# Ban sao git long ben trong
+CapKeyThiDua/
+
