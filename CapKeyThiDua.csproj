@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- CÔNG CỤ CẤP KHÓA cho PhanMemThiDua2026. Phát hành (kết quả là MỘT tệp exe duy nhất):
+       dotnet publish -c Release -p:PublishProfile=FolderProfile
+       -> bin\Release\net10.0-windows\publish\win-x64\ServiceKey.exe
+       Tên tệp exe phải trùng Module_DinhDangKhoa.TEN_EXE_CAP_KEY của phần mềm thi đua. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <AssemblyName>ServiceKey</AssemblyName>
+    <RootNamespace>PhanMemThiDua2026</RootNamespace>
+    <!-- THÔNG TIN PHÁT HÀNH (tab Details của exe): theo phần mềm thi đua. Đổi phiên bản thì sửa cả 4 dòng giống nhau. -->
+    <Version>1.2.352.0</Version>
+    <AssemblyVersion>1.2.352.0</AssemblyVersion>
+    <FileVersion>1.2.352.0</FileVersion>
+    <InformationalVersion>1.2.352.0</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- AssemblyTitle = "File description" -->
+    <AssemblyTitle>Cap khoa Phan mem thi dua 2026</AssemblyTitle>
+    <Title>ServiceKey</Title>
+    <Product>PhanMemThiDua2026</Product>
+    <Company>TrungKien</Company>
+    <Authors>TrungKien</Authors>
+    <Copyright>Copyright © 2026 TrungKien</Copyright>
+    <Description>Công cụ cấp khóa bảo mật cho phần mềm quản lý, phân loại thi đua - khen thưởng 2026. Nhà phát triển: TrungKien - Liên hệ: 0975287973</Description>
+    <PackageProjectUrl>https://github.com/BichKhueK02/PhanMemThiDua2026</PackageProjectUrl>
+    <!-- Bản phát hành không kèm tệp gỡ lỗi (.pdb) -->
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+  <!-- Định dạng key và công thức mã máy chỉ có MỘT bản nguồn, nằm trong phần mềm thi đua -->
+  <ItemGroup>
+    <Compile Include="..\PhanMemThiDua2026\Module_MaMay.cs" Link="Module_MaMay.cs" />
+    <Compile Include="..\PhanMemThiDua2026\Module_DinhDangKhoa.cs" Link="Module_DinhDangKhoa.cs" />
+    <Compile Include="..\PhanMemThiDua2026\Module_GiaoDienCapKhoa.cs" Link="Module_GiaoDienCapKhoa.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="icon.ico" />
+  </ItemGroup>
+  <!-- KHO KHÓA GỐC (khóa gốc đã mã hóa bằng mật khẩu mặc định) NHÚNG VÀO TRONG exe. Giữ tệp này trong thư mục
+       dự án và không đưa cho người khác: ai có nó hoặc có exe đều cấp khóa được nếu biết mật khẩu. -->
+  <ItemGroup>
+    <EmbeddedResource Include="KhoaGocCapKey.pmtdkho" LogicalName="KhoaGocCapKey.pmtdkho" />
+  </ItemGroup>
+  <Target Name="CanhBaoThieuKhoaGoc" BeforeTargets="Build" Condition="!Exists('KhoaGocCapKey.pmtdkho')">
+    <Error Text="Thiếu KhoaGocCapKey.pmtdkho trong thư mục dự án: công cụ sẽ không cấp được khóa." />
+  </Target>
+  <!-- DẤU KIỂM TRA KHÓA GỐC của phần mềm thi đua: đăng nhập xong công cụ đối chiếu khóa gốc trong kho với dấu này,
+       lệch thì không cho cấp khóa (khóa sai sẽ không đọc được dữ liệu cũ). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\PhanMemThiDua2026\KhoaBaoMat\KiemTraKhoaGoc.txt" LogicalName="KiemTraKhoaGoc.txt" />
+  </ItemGroup>
+  <Target Name="CanhBaoThieuDauKiemTraKhoa" BeforeTargets="Build" Condition="!Exists('..\PhanMemThiDua2026\KhoaBaoMat\KiemTraKhoaGoc.txt')">
+    <Error Text="Thiếu ..\PhanMemThiDua2026\KhoaBaoMat\KiemTraKhoaGoc.txt: công cụ không kiểm tra được khóa gốc." />
+  </Target>
+  <!-- Các thư viện *_cor3.dll chỉ phục vụ WPF, công cụ WinForms không dùng => bỏ để bản phát hành chỉ còn 1 exe. -->
+  <Target Name="BoThuVienWpfKhongDung" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(Filename)').EndsWith('_cor3'))" />
+    </ItemGroup>
+  </Target>
+</Project>

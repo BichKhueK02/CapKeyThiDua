@@ -1,0 +1,9 @@
+﻿bin/
+obj/
+.vs/
+*.user
+# BI MAT: kho khoa goc va khoa tho - KHONG dua len git (ke ca repo rieng tu)
+*.pmtdkho
+Key_*.txt
+*.pfx
+*.exe
